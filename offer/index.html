@@ -276,6 +276,10 @@ b,strong{font-weight:600}
 .fg .pf input{flex:1;min-width:0;width:auto;height:100%;border:0;box-shadow:none;background:transparent;padding:0 10px;border-radius:0;font-size:16px}
 .fg .pf input:focus,.fg .pf input[aria-invalid=true]{box-shadow:none;background:transparent}
 .btn.ld::before{content:"";display:inline-block;width:16px;height:16px;border:3px solid rgba(5,2,107,.3);border-top-color:var(--navy);border-radius:50%;vertical-align:-3px;margin-right:10px;animation:spin .8s linear infinite}
+
+/* scroll-direction behaviour (mobile): scrolling DOWN -> header hides + bottom order bar shows; scrolling UP -> header shows + bar hides */
+.hdr{transition:transform .3s ease}
+@media(max-width:899px){.hdr.hide{transform:translateY(-100%)}}
 </style>
   <!-- Meta Pixel Code -->
 <script>
@@ -627,8 +631,13 @@ d.querySelectorAll("form.ordf").forEach(function(f){
 });
 
 /* ===== sticky order bar: show after scroll, hide while a form is visible ===== */
-var bar=$("obar"),vis={order:true,order2:false},past=false;
-function upd(){bar.classList.toggle("show",past&&!vis.order&&!vis.order2)}
+var bar=$("obar"),hdr=d.querySelector(".hdr"),vis={order:true,order2:false},dir="up",lastY=Math.max(0,w.pageYOffset),tick=false,mq=w.matchMedia("(max-width:899px)");
+function upd(){
+  var down=dir==="down"&&Math.max(0,w.pageYOffset)>120;
+  bar.classList.toggle("show",down&&!vis.order&&!vis.order2);
+  hdr.classList.toggle("hide",mq.matches&&down);
+}
+if(mq.addEventListener)mq.addEventListener("change",upd);
 if("IntersectionObserver" in w){
   var io=new IntersectionObserver(function(en){en.forEach(function(x){vis[x.target.id]=x.isIntersecting});upd()});
   io.observe($("order"));io.observe($("order2"));
@@ -636,7 +645,15 @@ if("IntersectionObserver" in w){
   var ro=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in");ro.unobserve(x.target)}})},{threshold:.12});
   d.querySelectorAll(".rev").forEach(function(el){ro.observe(el)});
 }else{d.querySelectorAll(".rev").forEach(function(el){el.classList.add("in")})}
-w.addEventListener("scroll",function(){var p=w.pageYOffset>420;if(p!==past){past=p;upd()}},{passive:true});
+w.addEventListener("scroll",function(){
+  if(tick)return;tick=true;
+  requestAnimationFrame(function(){
+    tick=false;var y=Math.max(0,w.pageYOffset),dy=y-lastY;
+    if(Math.abs(dy)>=6){dir=dy>0?"down":"up";lastY=y}
+    if(y<=120)dir="up";
+    upd();
+  });
+},{passive:true});
 
 })();
 
