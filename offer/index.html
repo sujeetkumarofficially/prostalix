@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sw-TZ">
+<html lang="sw">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -266,6 +266,16 @@ button,input{font-family:inherit}
 }
 h1,h2,h3,.btn,.logo,.pill,.hcta,.nav a,.menu ol a,.price,.timer .n,.timer .t,.kicker,.exp h3,.exp .who,.rc .nm,.sp p,.dc b,.dc small,.bar .pp b,.bar a,.sum b,.call b,.toc b,.upd,summary,th,.ft h3,.ft .links a,.totop,.cta .btn,.chips span,.lg-hero h1{font-family:Poppins,Inter,system-ui,sans-serif}
 b,strong{font-weight:600}
+
+/* phone field: Tanzania flag + fixed +255 */
+.pf{display:flex;align-items:center;gap:10px;height:56px;padding:0 6px 0 14px;border:2px solid #dcdcf2;border-radius:15px;background:#fff;transition:.2s;cursor:text}
+.pf:focus-within{border-color:var(--navy2);box-shadow:0 0 0 4px rgba(20,17,184,.14)}
+.pf.bad{border-color:var(--red);background:#fff5f5}
+.pf .flag{width:28px;height:19px;border-radius:4px;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.14)}
+.pf .cc{font-weight:600;font-size:16px;line-height:1.2;color:var(--ink);padding-right:10px;border-right:2px solid #e6e6f7}
+.fg .pf input{flex:1;min-width:0;width:auto;height:100%;border:0;box-shadow:none;background:transparent;padding:0 10px;border-radius:0;font-size:16px}
+.fg .pf input:focus,.fg .pf input[aria-invalid=true]{box-shadow:none;background:transparent}
+.btn.ld::before{content:"";display:inline-block;width:16px;height:16px;border:3px solid rgba(5,2,107,.3);border-top-color:var(--navy);border-radius:50%;vertical-align:-3px;margin-right:10px;animation:spin .8s linear infinite}
 </style>
   <!-- Meta Pixel Code -->
 <script>
@@ -349,7 +359,7 @@ src="https://www.facebook.com/tr?id=1026380989988584&ev=PageView&noscript=1"/>
       <div class="price"><span class="old">179980 TZS</span><span class="new">*89990 TZS</span></div>
       <form class="ordf" novalidate>
         <div class="fg"><input name="n" type="text" required autocomplete="name" placeholder="Jina lako"></div>
-        <div class="fg"><input name="p" type="tel" inputmode="tel" required autocomplete="tel" placeholder="Nambari yako ya simu"></div>
+        <div class="fg"><label class="pf"><svg class="flag" viewBox="0 0 30 20" role="img" aria-label="Tanzania" focusable="false"><rect width="30" height="20" fill="#1eb53a"/><path d="M0 20L30 0V20z" fill="#00a3dd"/><path d="M0 20L30 0" stroke="#fcd116" stroke-width="7.4"/><path d="M0 20L30 0" stroke="#000" stroke-width="4.8"/></svg><span class="cc">+255</span><input name="p" type="tel" inputmode="numeric" required autocomplete="tel-national" placeholder="Nambari yako ya simu" aria-label="Nambari yako ya simu (+255)"></label></div>
         <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
         <button type="submit" class="btn">Uliza</button>
         <p class="st" role="status" aria-live="polite"></p>
@@ -481,7 +491,7 @@ src="https://www.facebook.com/tr?id=1026380989988584&ev=PageView&noscript=1"/>
       <div class="price"><span class="old">179980 TZS</span><span class="new">*89990 TZS</span></div>
       <form class="ordf" novalidate>
         <div class="fg"><input name="n" type="text" required autocomplete="name" placeholder="Jina lako"></div>
-        <div class="fg"><input name="p" type="tel" inputmode="tel" required autocomplete="tel" placeholder="Nambari yako ya simu"></div>
+        <div class="fg"><label class="pf"><svg class="flag" viewBox="0 0 30 20" role="img" aria-label="Tanzania" focusable="false"><rect width="30" height="20" fill="#1eb53a"/><path d="M0 20L30 0V20z" fill="#00a3dd"/><path d="M0 20L30 0" stroke="#fcd116" stroke-width="7.4"/><path d="M0 20L30 0" stroke="#000" stroke-width="4.8"/></svg><span class="cc">+255</span><input name="p" type="tel" inputmode="numeric" required autocomplete="tel-national" placeholder="Nambari yako ya simu" aria-label="Nambari yako ya simu (+255)"></label></div>
         <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
         <button type="submit" class="btn">Uliza</button>
         <p class="st" role="status" aria-live="polite"></p>
@@ -573,35 +583,46 @@ d.querySelectorAll("[data-order]").forEach(function(a){a.addEventListener("click
   setInterval(function(){left=left>0?left-1:START;paint()},1000);
 })();
 
-/* ===== Tanzanian phone -> 07XXXXXXXX / 06XXXXXXXX ===== */
-function normTZ(v){var x=v.replace(/\D/g,"");
-  if(x.indexOf("255")===0&&x.length===12)x="0"+x.slice(3);
-  if(x.length===9&&/^[67]/.test(x))x="0"+x;
-  return /^0[67]\d{8}$/.test(x)?x:null}
+/* ===== Tanzanian phone: +255 is already shown in the field, the user types only the number ===== */
+function natTZ(v){var x=v.replace(/\D/g,"");
+  if(x.indexOf("255")===0&&x.length>9)x=x.slice(3);
+  x=x.replace(/^0+/,"0");
+  return x.slice(0,x.charAt(0)==="0"?10:9)}
+function fmt(x){var h=x.charAt(0)==="0"?x.slice(0,4):"",t=h?x.slice(4):x;
+  return (h+" "+t.replace(/(\d{3})(?=\d)/g,"$1 ")).trim()}
+function validTZ(x){return x.length===(x.charAt(0)==="0"?10:9)}
 
-/* ===== lead forms -> same Google Sheet as index.html ===== */
+/* ===== lead forms -> Google Sheet; thank-you page only AFTER sending is complete ===== */
 var sent=false;
 d.querySelectorAll("form.ordf").forEach(function(f){
-  var nm=f.querySelector("[name=n]"),ph=f.querySelector("[name=p]"),st=f.querySelector(".st"),b=f.querySelector("button[type=submit]");
-  [nm,ph].forEach(function(el){el.addEventListener("input",function(){el.removeAttribute("aria-invalid")})});
-  function err(m,el){st.style.color="#c62828";st.textContent=m;el.setAttribute("aria-invalid","true");el.focus()}
+  var nm=f.querySelector("[name=n]"),ph=f.querySelector("[name=p]"),pf=ph.closest(".pf"),st=f.querySelector(".st"),b=f.querySelector("button[type=submit]"),label=b.textContent;
+  nm.addEventListener("input",function(){nm.removeAttribute("aria-invalid")});
+  ph.addEventListener("input",function(){ph.value=fmt(natTZ(ph.value));ph.removeAttribute("aria-invalid");pf.classList.remove("bad")});
+  function err(m,el){st.style.color="#c62828";st.textContent=m;if(el){el.setAttribute("aria-invalid","true");if(el===ph)pf.classList.add("bad");el.focus()}}
   f.addEventListener("submit",function(e){
     e.preventDefault();if(sent)return;
     var n=nm.value.trim().replace(/\s+/g," ");
-    if(!/^[A-Za-z' .-]{2,50}$/.test(n))return err("Tafadhali andika jina lako kamili.",nm);
-    var p=normTZ(ph.value);
-    if(!p)return err("Tafadhali weka nambari sahihi ya simu (mfano 0712 345 678).",ph);
+    if(!n)return err("Tafadhali andika jina lako.",nm);
+    var p=natTZ(ph.value);
+    if(!validTZ(p))return err("Tafadhali weka nambari kamili ya simu (mfano 712 345 678 au 0712 345 678).",ph);
     if(f.querySelector("[name=website]").value)return;
-    sent=true;b.disabled=true;st.style.color="#12803f";st.textContent="✓ Oda imepokelewa! Tunakupeleka hatua inayofuata…";
-    w.dataLayer.push({event:"generate_lead",form_id:f.closest(".oc").id,value:89990,currency:"TZS"});
-    var gone=false;function go(){if(gone)return;gone=true;w.location.href=THANKS}
+    sent=true;b.disabled=true;b.classList.add("ld");b.textContent="Inatuma…";
+    st.style.color="#1411b8";st.textContent="Oda inatumwa… tafadhali subiri.";
+    var ctl=("AbortController" in w)?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},20000);
     geo().then(function(g){
       var fd=new FormData();
       fd.append("name",n);fd.append("phone",p);fd.append("visitorId",vid);fd.append("country",COUNTRY);
       fd.append("ip",g.ip);fd.append("ip_country",g.country);fd.append("city",g.city);fd.append("page",w.location.href);
-      return fetch(LEAD_URL,{method:"POST",mode:"no-cors",body:fd,keepalive:true});
-    }).catch(function(){}).then(go);
-    setTimeout(go,6000);
+      return fetch(LEAD_URL,{method:"POST",mode:"no-cors",body:fd,signal:ctl?ctl.signal:undefined});
+    }).then(function(){
+      clearTimeout(tm);
+      w.dataLayer.push({event:"generate_lead",form_id:f.closest(".oc").id,value:89990,currency:"TZS"});
+      try{if(w.fbq)w.fbq("track","Lead",{value:89990,currency:"TZS"})}catch(e){}
+      setTimeout(function(){w.location.href=THANKS},250);
+    }).catch(function(){
+      clearTimeout(tm);sent=false;b.disabled=false;b.classList.remove("ld");b.textContent=label;
+      err("Oda haijatumwa. Tafadhali angalia mtandao wako na ujaribu tena.",null);
+    });
   });
 });
 
@@ -639,5 +660,6 @@ w.addEventListener("scroll",function(){var p=w.pageYOffset>420;if(p!==past){past
 })();
 </script>
 <script src="https://prostalix.store/tracker.js" defer></script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"0ff0175ce09742f3bab2bc8f9f8317f7","r":1,"spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
