@@ -590,11 +590,10 @@ d.querySelectorAll("[data-order]").forEach(function(a){a.addEventListener("click
 /* ===== Tanzanian phone: +255 is already shown in the field, the user types only the number ===== */
 function natTZ(v){var x=v.replace(/\D/g,"");
   if(x.indexOf("255")===0&&x.length>9)x=x.slice(3);
-  x=x.replace(/^0+/,"0");
-  return x.slice(0,x.charAt(0)==="0"?10:9)}
+  return x.slice(0,15)}
 function fmt(x){var h=x.charAt(0)==="0"?x.slice(0,4):"",t=h?x.slice(4):x;
   return (h+" "+t.replace(/(\d{3})(?=\d)/g,"$1 ")).trim()}
-function validTZ(x){return x.length===(x.charAt(0)==="0"?10:9)}
+function validTZ(x){return x.length>=9}
 
 /* ===== lead forms -> Google Sheet; thank-you page only AFTER sending is complete ===== */
 var sent=false;
@@ -605,10 +604,9 @@ d.querySelectorAll("form.ordf").forEach(function(f){
   function err(m,el){st.style.color="#c62828";st.textContent=m;if(el){el.setAttribute("aria-invalid","true");if(el===ph)pf.classList.add("bad");el.focus()}}
   f.addEventListener("submit",function(e){
     e.preventDefault();if(sent)return;
-    var n=nm.value.trim().replace(/\s+/g," ");
-    if(!n)return err("Tafadhali andika jina lako.",nm);
+    var n=nm.value.trim();
     var p=natTZ(ph.value);
-    if(!validTZ(p))return err("Tafadhali weka nambari kamili ya simu (mfano 712 345 678 au 0712 345 678).",ph);
+    if(!validTZ(p))return err("Tafadhali weka nambari kamili ya simu (angalau tarakimu 9, mfano 712 345 678).",ph);
     if(f.querySelector("[name=website]").value)return;
     sent=true;b.disabled=true;b.classList.add("ld");b.textContent="Inatuma…";
     st.style.color="#1411b8";st.textContent="Oda inatumwa… tafadhali subiri.";
