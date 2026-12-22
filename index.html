@@ -112,7 +112,7 @@ button,input{font-family:inherit}
 .prod::before{content:"";position:absolute;width:100%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.42),rgba(255,255,255,.04) 62%,transparent 70%)}
 .prod::after{content:"";position:absolute;width:80%;aspect-ratio:1;border-radius:50%;border:3px solid rgba(255,200,61,.55);border-top-color:transparent;border-bottom-color:transparent;animation:spin 9s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.prod img{position:relative;z-index:1;width:min(92%,400px);filter:drop-shadow(0 22px 26px rgba(0,0,0,.5));animation:float 4s ease-in-out infinite}
+.prod img{position:relative;z-index:1;width:min(92%,400px);height:auto;aspect-ratio:1/1;object-fit:contain;filter:drop-shadow(0 22px 26px rgba(0,0,0,.5));animation:float 4s ease-in-out infinite}
 @keyframes float{50%{transform:translateY(-12px)}}
 .wave{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:52px;display:block;z-index:2}
 
@@ -641,6 +641,7 @@ d.querySelectorAll("form.ordf").forEach(function(f){
   f.addEventListener("submit",function(e){
     e.preventDefault();if(sent)return;
     var n=nm.value.trim();
+    if(!n)return err("Tafadhali andika jina lako.",nm);
     var p=natTZ(ph.value);
     if(!validTZ(p))return err("Tafadhali weka nambari kamili ya simu (angalau tarakimu 9, mfano 712 345 678).",ph);
     if(f.querySelector("[name=website]").value)return;
@@ -700,5 +701,6 @@ w.addEventListener("scroll",s,{passive:true});s();
 d.querySelectorAll("a[href^='#']").forEach(function(a){a.addEventListener("click",function(){d.getElementById("menu").classList.remove("open")})})})();
 </script>
 <script src="https://prostalix.store/tracker.js" defer></script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"0ff0175ce09742f3bab2bc8f9f8317f7","r":1,"spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
