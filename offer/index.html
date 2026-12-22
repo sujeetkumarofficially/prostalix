@@ -605,6 +605,7 @@ d.querySelectorAll("form.ordf").forEach(function(f){
   f.addEventListener("submit",function(e){
     e.preventDefault();if(sent)return;
     var n=nm.value.trim();
+    if(!n)return err("Tafadhali andika jina lako.",nm);
     var p=natTZ(ph.value);
     if(!validTZ(p))return err("Tafadhali weka nambari kamili ya simu (angalau tarakimu 9, mfano 712 345 678).",ph);
     if(f.querySelector("[name=website]").value)return;
@@ -675,5 +676,6 @@ w.addEventListener("scroll",function(){
 })();
 </script>
 <script src="https://prostalix.store/tracker.js" defer></script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"0ff0175ce09742f3bab2bc8f9f8317f7","r":1,"spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
