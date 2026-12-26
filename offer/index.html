@@ -616,6 +616,13 @@ d.querySelectorAll("form.ordf").forEach(function(f){
       var fd=new FormData();
       fd.append("name",n);fd.append("phone",p);fd.append("visitorId",vid);fd.append("country",COUNTRY);
       fd.append("ip",g.ip);fd.append("ip_country",g.country);fd.append("city",g.city);fd.append("page",w.location.href);
+      // Campaign attribution for internal reporting
+        var params = new URLSearchParams(window.location.search);
+
+        fd.append("campaign_id", params.get("campaign_id") || "");
+        fd.append("adset_id", params.get("adset_id") || "");
+        fd.append("ad_id", params.get("ad_id") || "");
+        fd.append("utm_source", params.get("utm_source") || "");
       return fetch(LEAD_URL,{method:"POST",mode:"no-cors",body:fd,signal:ctl?ctl.signal:undefined});
     }).then(function(){
       clearTimeout(tm);
