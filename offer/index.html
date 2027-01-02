@@ -275,6 +275,9 @@ b,strong{font-weight:600}
 .pf .cc{font-weight:600;font-size:16px;line-height:1.2;color:var(--ink);padding-right:10px;border-right:2px solid #e6e6f7}
 .fg .pf input{flex:1;min-width:0;width:auto;height:100%;border:0;box-shadow:none;background:transparent;padding:0 10px;border-radius:0;font-size:16px}
 .fg .pf input:focus,.fg .pf input[aria-invalid=true]{box-shadow:none;background:transparent}
+.phone-help{font-size:12px;line-height:1.4;margin:5px 2px 0;color:var(--muted)}
+.phone-help.bad{color:#c62828}
+.phone-help.good{color:#16733c}
 .btn.ld::before{content:"";display:inline-block;width:16px;height:16px;border:3px solid rgba(5,2,107,.3);border-top-color:var(--navy);border-radius:50%;vertical-align:-3px;margin-right:10px;animation:spin .8s linear infinite}
 
 /* scroll-direction behaviour (mobile): scrolling DOWN -> header hides + bottom order bar shows; scrolling UP -> header shows + bar hides */
@@ -363,7 +366,7 @@ src="https://www.facebook.com/tr?id=1026380989988584&ev=PageView&noscript=1"/>
       <div class="price"><span class="old">179980 TZS</span><span class="new">*89990 TZS</span></div>
       <form class="ordf" novalidate>
         <div class="fg"><input name="n" type="text" required autocomplete="name" placeholder="Jina lako"></div>
-        <div class="fg"><label class="pf"><svg class="flag" viewBox="0 0 30 20" role="img" aria-label="Tanzania" focusable="false"><rect width="30" height="20" fill="#1eb53a"/><path d="M0 20L30 0V20z" fill="#00a3dd"/><path d="M0 20L30 0" stroke="#fcd116" stroke-width="7.4"/><path d="M0 20L30 0" stroke="#000" stroke-width="4.8"/></svg><span class="cc">+255</span><input name="p" type="tel" inputmode="numeric" required autocomplete="tel-national" placeholder="Nambari yako ya simu" aria-label="Nambari yako ya simu (+255)"></label></div>
+        <div class="fg"><label class="pf"><svg class="flag" viewBox="0 0 30 20" role="img" aria-label="Tanzania" focusable="false"><rect width="30" height="20" fill="#1eb53a"/><path d="M0 20L30 0V20z" fill="#00a3dd"/><path d="M0 20L30 0" stroke="#fcd116" stroke-width="7.4"/><path d="M0 20L30 0" stroke="#000" stroke-width="4.8"/></svg><span class="cc">+255</span><input name="p" type="tel" inputmode="numeric" required autocomplete="tel-national" placeholder="712 345 678" aria-label="Nambari yako ya simu (+255)" aria-describedby="phone-help-1"></label><p class="phone-help" id="phone-help-1" aria-live="polite">Weka tarakimu 9 za nambari yako ya simu.</p></div>
         <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
         <button type="submit" class="btn">Uliza</button>
         <p class="st" role="status" aria-live="polite"></p>
@@ -495,7 +498,7 @@ src="https://www.facebook.com/tr?id=1026380989988584&ev=PageView&noscript=1"/>
       <div class="price"><span class="old">179980 TZS</span><span class="new">*89990 TZS</span></div>
       <form class="ordf" novalidate>
         <div class="fg"><input name="n" type="text" required autocomplete="name" placeholder="Jina lako"></div>
-        <div class="fg"><label class="pf"><svg class="flag" viewBox="0 0 30 20" role="img" aria-label="Tanzania" focusable="false"><rect width="30" height="20" fill="#1eb53a"/><path d="M0 20L30 0V20z" fill="#00a3dd"/><path d="M0 20L30 0" stroke="#fcd116" stroke-width="7.4"/><path d="M0 20L30 0" stroke="#000" stroke-width="4.8"/></svg><span class="cc">+255</span><input name="p" type="tel" inputmode="numeric" required autocomplete="tel-national" placeholder="Nambari yako ya simu" aria-label="Nambari yako ya simu (+255)"></label></div>
+        <div class="fg"><label class="pf"><svg class="flag" viewBox="0 0 30 20" role="img" aria-label="Tanzania" focusable="false"><rect width="30" height="20" fill="#1eb53a"/><path d="M0 20L30 0V20z" fill="#00a3dd"/><path d="M0 20L30 0" stroke="#fcd116" stroke-width="7.4"/><path d="M0 20L30 0" stroke="#000" stroke-width="4.8"/></svg><span class="cc">+255</span><input name="p" type="tel" inputmode="numeric" required autocomplete="tel-national" placeholder="712 345 678" aria-label="Nambari yako ya simu (+255)" aria-describedby="phone-help-2"></label><p class="phone-help" id="phone-help-2" aria-live="polite">Weka tarakimu 9 za nambari yako ya simu.</p></div>
         <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
         <button type="submit" class="btn">Uliza</button>
         <p class="st" role="status" aria-live="polite"></p>
@@ -587,27 +590,62 @@ d.querySelectorAll("[data-order]").forEach(function(a){a.addEventListener("click
   setInterval(function(){left=left>0?left-1:START;paint()},1000);
 })();
 
-/* ===== Tanzanian phone: +255 is already shown in the field, the user types only the number ===== */
-function natTZ(v){var x=v.replace(/\D/g,"");
-  if(x.indexOf("255")===0&&x.length>9)x=x.slice(3);
-  return x.slice(0,15)}
-function fmt(x){var h=x.charAt(0)==="0"?x.slice(0,4):"",t=h?x.slice(4):x;
-  return (h+" "+t.replace(/(\d{3})(?=\d)/g,"$1 ")).trim()}
-function validTZ(x){return x.length>=9}
+/* ===== Tanzanian mobile number: fixed +255 display, national digits only =====
+   TCRA National Numbering Plan, July 2026: 61-69 and 70-79.
+   60 is reserved. This checks format only, not ownership or service status.
+   Never truncate or overwrite subscriber digits. */
+function natTZ(v){
+  var raw=String(v==null?"":v).trim();
+  if(!/^[+0-9\s()-]*$/.test(raw))return null;
+  var x=raw.replace(/[\s()-]/g,"");
+  if(/^\+255[0-9]{9}$/.test(x))return x.slice(4);
+  if(/^255[0-9]{9}$/.test(x))return x.slice(3);
+  if(/^0[0-9]{9}$/.test(x))return x.slice(1);
+  if(/^[0-9]{9}$/.test(x))return x;
+  return null;
+}
+function validTZ(x){return typeof x==="string"&&/^(?:6[1-9]|7[0-9])[0-9]{7}$/.test(x)}
+function fmt(x){return x.replace(/([0-9]{3})(?=[0-9])/g,"$1 ")}
+function phoneMessage(raw,p){
+  if(!raw.trim())return "Weka tarakimu 9 za nambari yako ya simu.";
+  if(!/^[+0-9\s()-]*$/.test(raw))return "Tumia tarakimu pekee.";
+  if(p!==null&&!validTZ(p))return "Nambari lazima ianze na 61–69 au 70–79.";
+  return "Weka nambari halali ya Tanzania yenye tarakimu 9 (mfano 712 345 678).";
+}
 
 /* ===== lead forms -> Google Sheet; thank-you page only AFTER sending is complete ===== */
 var sent=false;
 d.querySelectorAll("form.ordf").forEach(function(f){
-  var nm=f.querySelector("[name=n]"),ph=f.querySelector("[name=p]"),pf=ph.closest(".pf"),st=f.querySelector(".st"),b=f.querySelector("button[type=submit]"),label=b.textContent;
+  var nm=f.querySelector("[name=n]"),ph=f.querySelector("[name=p]"),pf=ph.closest(".pf"),help=f.querySelector(".phone-help"),st=f.querySelector(".st"),b=f.querySelector("button[type=submit]"),label=b.textContent;
   nm.addEventListener("input",function(){nm.removeAttribute("aria-invalid")});
-  ph.addEventListener("input",function(){ph.value=fmt(natTZ(ph.value));ph.removeAttribute("aria-invalid");pf.classList.remove("bad")});
+  function refreshPhone(normalize){
+    var raw=ph.value,p=natTZ(raw),ok=validTZ(p);
+    if(ok&&normalize){
+      var formatted=fmt(p);
+      if(ph.value!==formatted)ph.value=formatted;
+    }
+    var bad=!!raw.trim()&&!ok;
+    pf.classList.toggle("bad",bad);
+    help.classList.toggle("bad",bad);
+    help.classList.toggle("good",ok);
+    help.textContent=ok?"Muundo wa nambari ni sahihi.":phoneMessage(raw,p);
+    if(bad)ph.setAttribute("aria-invalid","true");else ph.removeAttribute("aria-invalid");
+    if(!sent)b.disabled=!ok;
+    return ok?p:null;
+  }
+  ph.addEventListener("input",function(){refreshPhone(true)});
+  ph.addEventListener("change",function(){refreshPhone(true)});
+  ph.addEventListener("blur",function(){refreshPhone(true)});
+  f.addEventListener("focusin",function(){refreshPhone(false)});
+  w.addEventListener("pageshow",function(){refreshPhone(true)});
+  refreshPhone(true);
   function err(m,el){st.style.color="#c62828";st.textContent=m;if(el){el.setAttribute("aria-invalid","true");if(el===ph)pf.classList.add("bad");el.focus()}}
   f.addEventListener("submit",function(e){
     e.preventDefault();if(sent)return;
     var n=nm.value.trim();
     if(!n)return err("Tafadhali andika jina lako.",nm);
-    var p=natTZ(ph.value);
-    if(!validTZ(p))return err("Tafadhali weka nambari kamili ya simu (angalau tarakimu 9, mfano 712 345 678).",ph);
+    var p=refreshPhone(true);
+    if(!validTZ(p))return err(phoneMessage(ph.value,p),ph);
     if(f.querySelector("[name=website]").value)return;
     sent=true;b.disabled=true;b.classList.add("ld");b.textContent="Inatuma…";
     st.style.color="#1411b8";st.textContent="Oda inatumwa… tafadhali subiri.";
